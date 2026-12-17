@@ -56,7 +56,7 @@ Layers: `k` kick (quarter notes) · `h` hats (off-beat 8ths; 16ths too when `b` 
 | `full` | `khrbsp` | The main proof: results, backtest, live demo |
 | `breakdown` | `rsp` | Kick and bass out; a pause, a list of cards, security / privacy |
 | `climax` | `khrbsp` | Strongest kick, stabs move up a third; product name or launch claim |
-| `outro` | `p` | End card: drone + high shimmer, fades with the mix |
+| `outro` | `p` | Last scene: drone + high shimmer, fades with the mix (the appended logo + QR end card brings its own sound in landscape and is silent in portrait) |
 
 Each section takes `"level": 0.5–1.3` to adjust its volume, and `"layers": "khrsp"` to override the set (e.g. keep the groove going in a table scene without the bass).
 

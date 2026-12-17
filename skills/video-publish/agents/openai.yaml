@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频发布"
+  short_description: "仅用 Safari 完成 三平台文案审核、视频上传及草稿核验"
+  default_prompt: "使用 $video-publish，按给定素材、来源说明及目标账号准备文案，审核后在 Safari 填写指定平台发布表单。"

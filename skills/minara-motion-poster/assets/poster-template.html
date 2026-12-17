@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>{{POSTER_NAME}}</title>
+<!--
+  Minara motion poster · HyperFrames composition · 1920×1080 · 3s.
+  Fixed layer: silk backdrop, wordmark, title, subtitle. They hold still from frame 0.
+  Moving layer: ONE key visual (#vis) plus the concept's decor (#decorBack behind it, #decorFront in front).
+  Living still: frame 0 is the finished poster. Lay out every element in its final state (no opacity:0 starts),
+  then animate only 2–4 chosen elements; first and last frame should match so it loops.
+  Worked example: <skill>/examples/web-cloud-sandbox/index.html
+-->
+<script src="assets/gsap.min.js"></script>
+<script src="assets/CustomEase.min.js"></script>
+<style>
+  @font-face{font-family:'Geist';src:url(assets/geist-500.woff2) format('woff2');font-weight:500;font-style:normal}
+  @font-face{font-family:'Geist';src:url(assets/geist-600.woff2) format('woff2');font-weight:600;font-style:normal}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#F5F5F6;width:100%;height:100%;overflow:hidden}
+  #root,[data-composition-id="root"]{position:relative;width:1920px;height:1080px;overflow:hidden;background:#F5F5F6;color:#15171A;
+    font-family:'Geist',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+  /* silk backdrop (Minara film system, grayscale only, static) */
+  #silk{position:absolute;inset:0;overflow:hidden;pointer-events:none;
+    background:linear-gradient(150deg,#FAFAFB 0%,#EFF0F1 45%,#E0E1E4 100%)}
+  #silk .fold{position:absolute;left:50%;top:50%;width:3400px;margin-left:-1700px;border-radius:50%}
+  #silk .f1{height:900px;margin-top:-450px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,1) 0%,rgba(255,255,255,.7) 34%,rgba(255,255,255,0) 70%);transform:translate(-230px,-320px) rotate(-23deg)}
+  #silk .f2{height:520px;margin-top:-260px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(140,144,152,.40) 0%,rgba(140,144,152,.16) 38%,rgba(128,132,140,0) 70%);transform:translate(100px,-50px) rotate(-19deg)}
+  #silk .f3{height:640px;margin-top:-320px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,1) 0%,rgba(255,255,255,.5) 38%,rgba(255,255,255,0) 72%);transform:translate(320px,320px) rotate(-29deg)}
+  #silk .f4{height:760px;margin-top:-380px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(150,154,162,.34) 0%,rgba(140,144,152,0) 70%);transform:translate(-400px,305px) rotate(-14deg)}
+
+  /* fixed layer: wordmark top-left, big title + small subtitle in the left column */
+  #logo{position:absolute;left:120px;top:76px;height:64px}
+  #t1{position:absolute;left:104px;top:356px;font-size:124px;font-weight:600;line-height:1.02;letter-spacing:-0.045em;white-space:nowrap}
+  #t1 span{display:block}
+  #t2{position:absolute;left:110px;top:650px;font-size:50px;font-weight:500;letter-spacing:-0.02em;color:#5A5D63;white-space:nowrap}
+
+  /* moving layer */
+  #decorBack,#decorFront{position:absolute;inset:0;pointer-events:none}
+  #decorFront{z-index:5}
+  #vis{position:absolute;left:990px;top:120px;width:860px;height:880px}  /* fill the frame; keep ≥70px from every edge, incl. badges */
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0" data-duration="3">
+  <div id="silk"><div class="fold f4"></div><div class="fold f1"></div><div class="fold f2"></div><div class="fold f3"></div></div>
+  <div id="decorBack"><!-- far / mid decor of the concept (e.g. clouds behind) --></div>
+
+  <img id="logo" src="assets/minara-wordmark.svg" alt="Minara">
+  <div id="t1"><span>{{TITLE_LINE_1}}</span><span>{{TITLE_LINE_2}}</span></div>
+  <div id="t2">{{SUBTITLE}}</div>
+
+  <div id="vis"><!-- the one key visual: real product UI + the feature's symbol --></div>
+  <div id="decorFront"><!-- near decor that overlaps the key visual's edge for depth --></div>
+</div>
+
+<script>
+(function(){
+  gsap.registerPlugin(CustomEase);
+  CustomEase.create("snap","M0,0 C0.95,0.03 0,0.98 1,1");   // Minara signature curve
+  var QA=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+  var tl = gsap.timeline({paused:true, defaults:{ease:"snap", duration:0.9}});
+  function rise(el,t,d,y){ tl.fromTo(el,{opacity:0,y:y==null?28:y},{opacity:1,y:0,duration:d||0.8,ease:"snap"},t); }
+  function pop(el,t){ tl.fromTo(el,{opacity:0,scale:0.4,rotation:-20},{opacity:1,scale:1,rotation:0,duration:0.42,ease:"back.out(2)"},t); }
+
+  // ambient (whole 3s): decor drift with parallax (near moves more), key visual floats a few px
+  // tl.fromTo('#someDecor',{x:0},{x:40,duration:3,ease:"sine.inOut",immediateRender:false},0);
+  tl.fromTo('#vis',{y:0},{y:-6,duration:1.5,ease:"sine.inOut",yoyo:true,repeat:1,immediateRender:false},0);  // float and return
+
+
+  // feature action · ~1.0–2.2s: the feature does one thing (progress fills then fades, cards light up then dim)
+
+  // payoff accent · ~1.8–2.6s: the symbol flashes (lock click, green pulse + ripple) and settles back before 3s
+
+  tl.set({},{},3);   // composition length = 3s
+  window.__timelines = window.__timelines || {};
+  window.__timelines["root"] = tl;
+})();
+</script>
+</body>
+</html>

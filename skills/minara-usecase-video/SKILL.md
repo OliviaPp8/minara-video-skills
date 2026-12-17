@@ -19,6 +19,12 @@ Do not use **invest / investing / investor(s) / investment(s)** (or **投资 / �
 
 The only exception is a third-party proper noun cited as a source (for example a company's "Investor Relations" page in a citation link). Never use the word in Minara's own voice. Check the final copy for these words before handing it over.
 
+## Currency: write dollar amounts with $ or USD
+
+When copy states a US-dollar amount (prizes, rewards, credits, budgets, prices, fees, volume, PnL), write it with **$** ("$500 in prizes") or **USD** ("500 USD"). If a stablecoin has to be named, use **USDC**. Do not write **USDT** or the shorthand **U** ("500U", "5 U", "100u"), in English or Chinese copy. When a source page or brief says "300 USDT", write "$300".
+
+The only exception is USDT as the actual asset in product UI or a market name (a USDT deposit option, a BTC/USDT pair on screen): keep it as the product shows it. Check the final copy for USDT and for a bare U after a number before handing it over.
+
 ## How this differs from minara-video (read this first)
 
 | | minara-video (marketing demo) | **minara-usecase-video (this skill)** |
@@ -136,7 +142,7 @@ If larger text no longer fits, remove minor small text (e.g. "1,264 Trades" and 
 Put the project in `$VIDEO_WORKSPACE/hyperframes/<slug>/`:
 ```
 index.html        single composition (data-composition-id="main")
-_test.html        test page (copy assets/test-wrapper.html, change DUR and timeline id)
+_test.html        test page (copy assets/test-wrapper.html as is; size, duration and timeline come from the URL / the composition)
 assets/           local gsap, CustomEase, Geist woff2, minara-avatar.png (no CDN dependency)
 references/       copies of source assets
 audio/            lines.tsv (voiceover copy), vo-placement.tsv (timing)
@@ -184,9 +190,9 @@ Core helpers are in `assets/helpers-reference.js` (real code from Case 1):
 - Most "content_overlap / text_occluded / contrast" warnings from `hyperframes check` are triggered by modal masks, initial stacked layers, and the product's original colors, and are intentional; structural errors must be 0.
 
 ### 7. Test → iterate
-- Test page on port 4097 (text overlay version 4098), `python3 -m http.server`; kill the old port before starting a new one.
-- The operator marks issues on screenshots → fix them yourself with Edit → confirm with frame grabs → then ask them to look again.
-- Frame grabs: `npx -y hyperframes@latest snapshot --at 1.5,4.6,... --no-end --describe false -o <scratchpad>`.
+- Test page on port 4097 (text overlay version 4098), `python3 -m http.server`; kill the old port before starting a new one. Open `_test.html?src=index.html&w=1080&h=1920` (mobile) or `_test.html?src=index.html` (desktop); the wrapper steps in 60fps frames, shows `MM:SS:FF @30`, and takes Space / ← / → / Shift+arrows.
+- The operator marks issues on screenshots → fix them yourself with **Edit** (only the lines that change; rewrite `index.html` with Write only when most of it changes, after copying it to `_backups/`) → confirm with stills → then ask them to look again.
+- Stills, not renders, for checking (HyperFrames 0.9.102, pinned): `npx -y hyperframes@0.9.102 snapshot . --at 1.5,4.6,... --no-end --describe false -o <scratchpad>`; `--range 12,15 --frames 8` for one change, `--zoom '<selector>'` for small text, `--review` for every scene start / middle and a strip around every cut. Don't render an mp4 to grab frames from it.
 
 ### 8. Text overlay version
 - Copy the whole project to `<slug>-huazi/` and leave the original project untouched; share `audio` via a symlink.
@@ -198,9 +204,18 @@ Core helpers are in `assets/helpers-reference.js` (real code from Case 1):
 - After generating, adjust the visuals to the actual durations and add `<audio data-start data-duration data-track-index>`.
 
 ### 10. Render and deliver
-- **Export 2K 60fps** (see "Video export requirements" at the end): a subagent first renders a 4K 60fps master, then ffmpeg scales it to 2K → `output/<slug>-vN.mp4`, with an incrementing version number and no overwriting.
+- **First a 1080p review cut, then 4K once** (2026-12-08; 70% of past 4K render minutes went to versions that were replaced). When the operator asks for a render or wants an mp4 to watch: `~/.claude/skills/minara-video/scripts/review_cut.sh <project>` → `review/<slug>-review-<time>.mp4` (1080p60 draft, ~1 min for a 30s film). Say it is the review cut, not the deliverable.
+- Fixes after the review cut: Edit → stills → a clip of only the changed seconds, `review_cut.sh <project> <start> <end>` (0.5s padding either side; a 3s change renders in ~16s). Review clips are never spliced into the delivered film.
+- **Export 2K 60fps** only after the operator approves the review cut ("可以 / 定稿 / 出成片 / 出 4K") or says to skip it (see "Video export requirements" at the end): a subagent renders the whole film once as a 4K 60fps master, then ffmpeg scales it to 2K → `output/<slug>-vN.mp4`, with an incrementing version number and no overwriting. Delete `review/` once the delivered file passes its checks.
 - After rendering, grab key frames with ffmpeg and check them before delivering; for any version with problems, write "do not use" in the delivery notes.
 - Delivery: a table with file path, size, and specs; state whether it has audio and what is still missing. Do not post to the group automatically.
+
+### 10.5 End card (logo + download QR, 2026-11-27)
+Every delivered film ends on the official end card: landscape (Web / Desktop) = brand kit motion clip `end-card/landscape.mp4` (3.4s); portrait (Mobile App) = the static `end-card/portrait.svg` centred on `#141416` for 3s. Append it after the voiceover / music mux and before the cover:
+```bash
+~/.claude/skills/minara-video/scripts/append_end_card.sh output/<slug>-vN.mp4 output/<slug>-vN-end.mp4
+```
+Don't rebuild it in the composition or add another QR / logo to the last scene. Full rules: `minara-video` → "End card". Skip only if the operator says so.
 
 ### 11. Cover
 Make one when the operator says "封面 / cover / 缩略图"; you can also ask whether they want one when delivering the final video.
@@ -235,4 +250,4 @@ Make one when the operator says "封面 / cover / 缩略图"; you can also ask w
   Do not upscale 1080p directly to 2K (it looks soft).
 - **Check with ffprobe before delivery**: `ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 <mp4>` must return `2560,1440,60/1` (or `1440,2560,60/1`). The `-4k` master is an intermediate file and is not delivered.
 - **Delete the `-4k` master once the 2K file passes the check** (the operator, 2026-10-27, to save disk): `rm output/<slug>-vN-4k.mp4`. If the cover is put on the first frames (`video-cover` `prepend_cover.sh`), keep only the `-cover.mp4` and delete the clean 2K file after it's verified.
-- The test page scrubber and timecode still read at 30fps (for communication); this does not affect the export frame rate.
+- The test page steps in 60fps frames (the export rate); its timecode still reads `MM:SS:FF @30` for communication.

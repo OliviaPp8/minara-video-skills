@@ -1,30 +1,42 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Case 1 · test</title>
+<!doctype html><html><head><meta charset="utf-8"><title>test</title>
 <style>
 html,body{margin:0;height:100%;background:#1b1b1b;font-family:system-ui,sans-serif;color:#ddd}
 .bar{height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#111;font-size:13px}
 .bar button{background:#2a2a2a;color:#eee;border:0;border-radius:6px;padding:6px 10px;cursor:pointer}
 #seek{flex:1}
-#stat{font-variant-numeric:tabular-nums;min-width:200px}
+#stat{font-variant-numeric:tabular-nums;min-width:250px}
 .wrap{position:absolute;top:44px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.scaler{width:1080px;height:1920px;transform-origin:center center;flex:none}
-iframe{width:1080px;height:1920px;border:0;background:#fff}
+.scaler{transform-origin:center center;flex:none}
+iframe{border:0;background:#fff;display:block}
 </style></head><body>
 <div class="bar"><button onclick="play()">▶</button><button onclick="pause()">⏸</button><button onclick="reset()">↺</button>
-<button onclick="step(-1)">◀帧</button><input type="range" id="seek" min="0" max="1000" value="0"><button onclick="step(1)">帧▶</button><span id="stat">--</span></div>
+<button onclick="step(-1)">◀帧</button><input type="range" id="seek" min="0" max="1000" step="1" value="0"><button onclick="step(1)">帧▶</button><span id="stat">--</span></div>
 <div class="wrap"><div class="scaler" id="sc"><iframe id="fr" name="fr"></iframe></div></div>
 <script>
-var FPS=30,DUR=48.6 /* 改成本片时长 */,dragging=false,fr=document.getElementById('fr'),seek=document.getElementById('seek'),stat=document.getElementById('stat');
-fr.src='index.html?v='+Date.now();
-function fit(){var w=innerWidth,h=innerHeight-44,s=Math.min(w/1080,h/1920)*0.98;document.getElementById('sc').style.transform='scale('+s+')';}
+// Test page for a HyperFrames composition.
+// Steps and the slider move in 60fps frames (every exported frame can be reached);
+// the timecode stays HH:MM:SS:FF @30fps, the operator's convention, plus seconds and the 60fps frame number.
+// Settings via URL: ?src=index.html&w=1080&h=1920&tl=main  (defaults: index.html, 1920x1080, first registered timeline)
+var Q=new URLSearchParams(location.search), SRC=Q.get('src')||'index.html', W=+(Q.get('w')||1920), H=+(Q.get('h')||1080), TLID=Q.get('tl');
+var FPS=60, TC_FPS=30, DUR=1, dragging=false;
+var fr=document.getElementById('fr'), seek=document.getElementById('seek'), stat=document.getElementById('stat'), sc=document.getElementById('sc');
+fr.style.width=W+'px'; fr.style.height=H+'px'; sc.style.width=W+'px'; sc.style.height=H+'px';
+fr.src=SRC+(SRC.indexOf('?')<0?'?':'&')+'v='+Date.now();
+function fit(){var s=Math.min(innerWidth/W,(innerHeight-44)/H)*0.98;sc.style.transform='scale('+s+')';}
 addEventListener('resize',fit);fit();
-function tl(){try{return fr.contentWindow.__timelines.main;}catch(e){return null;}}
-function fmt(t){var f=Math.round(t*FPS);return (''+Math.floor(t/60)).padStart(2,'0')+':'+(''+Math.floor(t%60)).padStart(2,'0')+':'+(''+(f%FPS)).padStart(2,'0')+' · '+t.toFixed(2)+'s · f'+f;}
-function loop(){var r=tl();if(r){if(!dragging)seek.value=Math.round(r.time()/DUR*1000);stat.textContent=fmt(r.time());if(r.time()>=DUR)r.pause();}requestAnimationFrame(loop);}
+function tl(){try{var T=fr.contentWindow.__timelines;if(!T)return null;if(TLID)return T[TLID]||null;return T.main||T.root||T[Object.keys(T)[0]]||null;}catch(e){return null;}}
+function p2(n){return (''+n).padStart(2,'0');}
+function fmt(t){var tc=Math.round(t*TC_FPS),s=Math.floor(tc/TC_FPS);return p2(Math.floor(s/60))+':'+p2(s%60)+':'+p2(tc%TC_FPS)+' @30 · '+t.toFixed(3)+'s · f'+Math.round(t*FPS)+'/'+Math.round(DUR*FPS);}
+function go(t){var r=tl();if(!r)return;r.pause();t=Math.min(DUR,Math.max(0,Math.round(t*FPS)/FPS));r.time(t);seek.value=Math.round(t*FPS);}
+function loop(){var r=tl();if(r){if(!dragging)seek.value=Math.round(r.time()*FPS);stat.textContent=fmt(r.time());if(r.time()>=DUR)r.pause();}requestAnimationFrame(loop);}
 function play(){var r=tl();if(r){if(r.time()>=DUR-0.01)r.time(0);r.play();}}
 function pause(){var r=tl();if(r)r.pause();}
-function reset(){var r=tl();if(r)r.pause(0);seek.value=0;}
-function step(d){var r=tl();if(!r)return;r.pause();var n=Math.min(DUR,Math.max(0,r.time()+d/FPS));r.time(n);seek.value=Math.round(n/DUR*1000);}
-seek.oninput=function(){var r=tl();if(!r)return;r.pause();r.time(seek.value/1000*DUR);};
+function reset(){go(0);}
+function step(d){var r=tl();if(r)go(r.time()+d/FPS);}
+seek.oninput=function(){go(seek.value/FPS);};
 seek.onmousedown=function(){dragging=true;};onmouseup=function(){dragging=false;};
-(function wait(){var r=tl();if(r){loop();r.play();}else setTimeout(wait,200);})();
+// keys: space play/pause, ←/→ one 60fps frame, shift+←/→ 10 frames
+onkeydown=function(e){var r=tl();if(!r)return;if(e.code==='Space'){e.preventDefault();r.paused()?play():pause();}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step((e.key==='ArrowLeft'?-1:1)*(e.shiftKey?10:1));}};
+(function wait(){var r=tl();if(r){DUR=r.duration();seek.max=Math.round(DUR*FPS);loop();r.play();}else setTimeout(wait,200);})();
 </script></body></html>

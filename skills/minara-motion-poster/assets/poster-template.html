@@ -23,7 +23,7 @@
     font-family:'Geist',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
   svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 
-  /* silk backdrop (Minara film system, grayscale only, static) */
+  /* silk backdrop (Minara film system, neutral and static; colour lives in #vis and the decor layers) */
   #silk{position:absolute;inset:0;overflow:hidden;pointer-events:none;
     background:linear-gradient(150deg,#FAFAFB 0%,#EFF0F1 45%,#E0E1E4 100%)}
   #silk .fold{position:absolute;left:50%;top:50%;width:3400px;margin-left:-1700px;border-radius:50%}
@@ -36,7 +36,8 @@
   #logo{position:absolute;left:120px;top:76px;height:64px}
   #t1{position:absolute;left:104px;top:356px;font-size:124px;font-weight:600;line-height:1.02;letter-spacing:-0.045em;white-space:nowrap}
   #t1 span{display:block}
-  #t2{position:absolute;left:110px;top:650px;font-size:50px;font-weight:500;letter-spacing:-0.02em;color:#5A5D63;white-space:nowrap}
+  #t2{position:absolute;left:110px;top:644px;font-size:64px;font-weight:500;line-height:1.14;letter-spacing:-0.02em;color:#44474D;white-space:nowrap}
+  #t2 span{display:block}   /* 1-2 lines, <=26 characters each; never below 60px (phone legibility) */
 
   /* moving layer */
   #decorBack,#decorFront{position:absolute;inset:0;pointer-events:none}

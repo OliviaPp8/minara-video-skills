@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minara Web 动效海报 · 测试页</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;color:#ddd;font:13px/1.4 -apple-system,system-ui,sans-serif;overflow:hidden}
+  .bar{position:fixed;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#1b1b1b;border-bottom:1px solid #2f2f2f;z-index:2}
+  .bar button{background:#2a2a2a;color:#eee;border:1px solid #3a3a3a;border-radius:6px;padding:5px 10px;cursor:pointer}
+  .bar button:hover{background:#353535}
+  #seek{flex:1}
+  #stat{min-width:230px;font-variant-numeric:tabular-nums;color:#aaa}
+  #scene{min-width:160px;color:#fff}
+  .wrap{position:fixed;top:44px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
+  .scaler{width:1920px;height:1080px;transform-origin:center center;flex:none}
+  iframe{width:1920px;height:1080px;border:0;display:block;background:#F2F2F2}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button onclick="play()">▶</button><button onclick="pause()">⏸</button><button onclick="reset()">↺</button>
+  <button onclick="step(-1)">◀帧</button>
+  <input type="range" id="seek" min="0" max="1000" value="0">
+  <button onclick="step(1)">帧▶</button>
+  <button onclick="jumpAutomation()">Automation 31–49s</button><span id="stat">--</span><span id="scene"></span>
+</div>
+<div class="wrap"><div class="scaler" id="scaler"><iframe id="fr" name="fr"></iframe></div></div>
+<script>
+var FPS=60, DUR=3, dragging=false;
+var SCENES=[[0,"1 首页加载"],[1.0,"2 Agent 运行"],[2.0,"3 沙箱落锁"],[2.6,"定格"]];
+var fr=document.getElementById('fr'), seek=document.getElementById('seek'), stat=document.getElementById('stat'), sc=document.getElementById('scene');
+fr.src='index.html?v='+Date.now();
+function fit(){var s=Math.min(innerWidth/1920,(innerHeight-44)/1080);document.getElementById('scaler').style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+function tl(){try{return fr.contentWindow.__timelines.root;}catch(e){return null;}}
+function fmt(t){var f=Math.round(t*FPS);return (''+Math.floor(t/60)).padStart(2,'0')+':'+(''+Math.floor(t%60)).padStart(2,'0')+':'+(''+(f%FPS)).padStart(2,'0')+' · '+t.toFixed(2)+'s · f'+f;}
+function sceneAt(t){var n='';SCENES.forEach(function(s){if(t>=s[0])n=s[1];});return n;}
+function media(t,playing){try{fr.contentDocument.querySelectorAll('video[data-start],audio[data-start]').forEach(function(v){var st=+v.dataset.start,du=+v.dataset.duration,on=t>=st&&t<st+du;if(v.tagName==='VIDEO')v.style.visibility=on?'visible':'hidden';v.volume=v.tagName==='VIDEO'?0:Math.min(1,+v.dataset.volume||0);if(!on){v.pause();return;}var lt=t-st+(+v.dataset.mediaStart||0);if(playing){if(v.paused){v.currentTime=lt;v.play().catch(function(){});}else if(Math.abs(v.currentTime-lt)>.2)v.currentTime=lt;}else{v.pause();if(Math.abs(v.currentTime-lt)>.03)v.currentTime=lt;}});}catch(e){}}
+function loop(){var r=tl();if(r){var t=r.time();media(t,!r.paused()&&r.isActive());if(!dragging)seek.value=Math.round(t/DUR*1000);stat.textContent=fmt(t);sc.textContent=sceneAt(t);}requestAnimationFrame(loop);}
+function jumpAutomation(){var r=tl();if(r)r.pause(0);}
+function play(){var r=tl();if(r){if(r.time()>=DUR-0.01)r.time(0);r.play();}}
+function pause(){var r=tl();if(r)r.pause();}
+function reset(){var r=tl();if(r)r.pause(0);seek.value=0;}
+function step(d){var r=tl();if(!r)return;r.pause();var n=Math.min(DUR,Math.max(0,r.time()+d/FPS));r.time(n);seek.value=Math.round(n/DUR*1000);}
+seek.oninput=function(){var r=tl();if(!r)return;r.pause();r.time(seek.value/1000*DUR);};
+seek.onmousedown=function(){dragging=true;};addEventListener('mouseup',function(){dragging=false;});
+addEventListener('keydown',function(e){if(e.code==='Space'){e.preventDefault();var r=tl();if(r)(r.paused()?play():pause());}if(e.code==='ArrowLeft')step(-1);if(e.code==='ArrowRight')step(1);});
+(function wait(i){var r=tl();if(r){DUR=r.duration()||DUR;r.pause(0);loop();}else if(i<200)setTimeout(function(){wait(i+1);},100);})(0);
+</script>
+</body>
+</html>

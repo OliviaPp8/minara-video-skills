@@ -28,6 +28,12 @@ Do not use **invest / investing / investor(s) / investment(s)** (or **投资 / �
 
 The only exception is a third-party proper noun cited as a source (for example a company's "Investor Relations" page in a citation link). Never use the word in Minara's own voice. Check the final copy for these words before handing it over.
 
+## Currency: write dollar amounts with $ or USD
+
+When copy states a US-dollar amount (prizes, rewards, credits, budgets, prices, fees, volume, PnL), write it with **$** ("$500 in prizes") or **USD** ("500 USD"). If a stablecoin has to be named, use **USDC**. Do not write **USDT** or the shorthand **U** ("500U", "5 U", "100u"), in English or Chinese copy. When a source page or brief says "300 USDT", write "$300".
+
+The only exception is USDT as the actual asset in product UI or a market name (a USDT deposit option, a BTC/USDT pair on screen): keep it as the product shows it. Check the final copy for USDT and for a bare U after a number before handing it over.
+
 ## The core unit: the keyframe
 
 A script is a sequence of **keyframes**. A keyframe is one still image of a moment the viewer must see, with everything that happens around it written next to it. Every keyframe carries the same seven fields:
@@ -73,6 +79,7 @@ The script should read like a person wrote it, not a model. Calm and neutral: st
 ## Workflow
 
 1. **Collect inputs**: brief, screenshots, frontend code path, Figma link, feature notes, existing cut, music reference if any. Ask once, in one combined question, only for what can't be inferred: length, platform (X / Discord / website), voiceover or not, where it sits in the film, music mood if the operator has one in mind.
+   **Trading UI: rebuild it from code; ask for a recording only for what code can't give** (the operator, 2026-12-01). Every trading screen that can be reconstructed from the product's frontend repo (`main`) (trade / order panel, positions, PnL, orders, chart frame, strategy run, swap, confirmation and result states) is rebuilt in code: components, layout, states and verbatim i18n copy. Ask the operator for a screen recording only for the parts code can't settle, and name them exactly in one message (screen, state, surface): for example live-data look, motion and transitions, states behind runtime flags or the backend, third-party widgets (TradingView chart, wallet / signing modal), or anything where the code paths conflict. Don't ask for a recording "just in case", and never put recording frames into the film.
    Orientation is not a question: it follows the surface being demoed — Web / Desktop → landscape 2560×1440, Mobile App → portrait 1440×2560, one orientation per film (set by the operator, 2026-11-03).
 2. **Lock the presentation choices** at the top of the doc so they don't drift: the example case, which surface (Desktop / App / Web), time zone, what is not shown. Pick the case by the topic rules below.
 3. **Draft the text first**: section 1 (what to land), the user flow and UI copy, the scene list with timings, and the keyframe list (IDs, times, picture, voiceover, on-screen text, music). No images yet. This keeps image work from steering the story.
@@ -87,6 +94,8 @@ The script should read like a person wrote it, not a model. Calm and neutral: st
 Three routes. Use the first one that fits; a script can mix them, and every keyframe says which one it used.
 
 ### Route A — UI code (default for anything that is product UI)
+
+Trading screens always start here: rebuild them from the product frontend code. Only a screen or state the code can't settle goes back to the operator as a named recording request (see Workflow step 1).
 
 The frame is drawn in HTML, so the copy is exact and the frame can be reused by the animation later.
 
@@ -134,7 +143,7 @@ On-screen text is any text placed over the picture that is not part of the UI it
   | Caption | Voiceover line shown as text | 40–48px / 500, bottom centre, white on dark or `#15171A` on light, no box |
   | Headline | Title or the scene's one claim | 64–96px / 700, tracking −0.02em, left aligned |
   | Key number | A number that is the point of the shot | 120–200px / 700, tabular nums; green/red only if it is a gain/loss |
-  | CTA | End card | 56–72px / 700 + product name or URL |
+  | CTA | Last scene | 56–72px / 700 + product name (the QR / download link lives on the appended end card) |
 
 - Motion: in with minaraSnap (0.6–0.9s, small rise or scale from 0.96), out with a ≤0.3s fade. Each item stays at least as long as it takes to read aloud (0.4s/word, minimum 1.2s).
 - No emoji, no gradient fills, no glow, no outlined or 3D text, no all caps.
@@ -144,7 +153,7 @@ On-screen text is any text placed over the picture that is not part of the UI it
 The doc gives `minara-music` everything it needs, so music is decided with the script, not after.
 
 - **Film-level brief** (one block): tempo (BPM, default 120), key (default A minor; C major for bright pieces), feel in 1–2 plain lines (default `Minimal electronic / minimal tech: dry kick, short hats, rim clicks, sub bass, sparse sine sequence; hits synced to every cut. No vocals.`), what to avoid (no EDM drops, no trailer hits, no lush pads or melodies, no lo-fi crackle, no vocal chops). Scene cuts sit on the beat grid (at 120 BPM, whole or half seconds) so the music can hit them, and a reference track if the operator gave one. Licensed tracks come only from the operator.
-- **Per-keyframe energy**: one of `silent / intro / light / build / full / breakdown / climax / outro` (the `minara-music` vocabulary), plus a few words of mood. Energy follows the story: the product name or launch claim gets `climax`; a privacy or security beat gets `breakdown`; the end card gets `outro`.
+- **Per-keyframe energy**: one of `silent / intro / light / build / full / breakdown / climax / outro` (the `minara-music` vocabulary), plus a few words of mood. Energy follows the story: the product name or launch claim gets `climax`; a privacy or security beat gets `breakdown`; the last scene gets `outro`.
 - **Sound cues**: only for visible actions, each with its exact time: `tap 35.0s`, `typing 32.1–34.6s (cps 18)`, `success 45.0s`, `notify 45.2s`, `whoosh 47.3s`, `thud 43.2s`, `bell 0.4s`. Types are the `minara-music` sfx list.
 - Voiceover ducks the music; say `duck under VO` in the brief when there is voiceover.
 
@@ -213,7 +222,7 @@ A full film adds a **scene overview table** (scene / time / content / voiceover)
 - 150 wpm (2.5 words/s). Each scene's voiceover ≤80% of the scene's length, to leave room for the action.
 - One line per keyframe range at most; one or two per scene.
 - Voiceover says what the user gets; the picture shows how. Don't narrate text that's already being typed on screen.
-- Hook within the first 3 seconds (a result or a plain promise, not a question). The last scene lands on the product name and one action.
+- Hook within the first 3 seconds (a result or a plain promise, not a question). The last scene lands on the product name and one action. The official logo + download QR end card (landscape 3.4s motion clip, portrait 3s still) is appended after the film at export; don't script it as a keyframe, and don't put a QR, URL or logo lockup in the last scene. Note it once in the keyframe sheet header as "+ end card 3.4s / 3s".
 
 ### Picture
 - Demo prompts say everything in one sentence (no follow-up question step unless the presentation choices say otherwise).
@@ -245,6 +254,7 @@ A full film adds a **scene overview table** (scene / time / content / voiceover)
 - [ ] Word count × 0.4s ≤ 80% of each scene; totals in the summary
 - [ ] Keyframe and scene ranges contiguous and sum to the total
 - [ ] UI copy traceable to code, Figma or screenshots; anything else marked ⚠️
+- [ ] Trading UI rebuilt from code; recordings asked for only for named screens / states code can't settle
 - [ ] No profit promises; risk line placed if backtests/returns appear
 - [ ] Topics: stocks first, no meme coins, drawdown ≤20% (or flagged)
 - [ ] All ⚠️ items collected in Open questions

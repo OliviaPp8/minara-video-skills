@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Minara Web · Cloud Sandbox Poster</title>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/CustomEase.min.js"></script>
+<style>
+  @font-face{font-family:'Geist';src:url(assets/geist-500.woff2) format('woff2');font-weight:500;font-style:normal}
+  @font-face{font-family:'Geist';src:url(assets/geist-600.woff2) format('woff2');font-weight:600;font-style:normal}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#F5F5F6;width:100%;height:100%;overflow:hidden}
+  #root,[data-composition-id="root"]{position:relative;width:1920px;height:1080px;overflow:hidden;background:#F5F5F6;color:#15171A;
+    font-family:'Geist',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+  /* silk backdrop, same system as the film (static here: only the key visual moves) */
+  #silk{position:absolute;inset:0;overflow:hidden;pointer-events:none;
+    background:linear-gradient(150deg,#FAFAFB 0%,#EFF0F1 45%,#E0E1E4 100%)}
+  #silk .fold{position:absolute;left:50%;top:50%;width:3400px;margin-left:-1700px;border-radius:50%}
+  #silk .f1{height:900px;margin-top:-450px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,1) 0%,rgba(255,255,255,.7) 34%,rgba(255,255,255,0) 70%);transform:translate(-230px,-320px) rotate(-23deg)}
+  #silk .f2{height:520px;margin-top:-260px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(140,144,152,.40) 0%,rgba(140,144,152,.16) 38%,rgba(128,132,140,0) 70%);transform:translate(100px,-50px) rotate(-19deg)}
+  #silk .f3{height:640px;margin-top:-320px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,1) 0%,rgba(255,255,255,.5) 38%,rgba(255,255,255,0) 72%);transform:translate(320px,320px) rotate(-29deg)}
+  #silk .f4{height:760px;margin-top:-380px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(150,154,162,.34) 0%,rgba(140,144,152,0) 70%);transform:translate(-400px,305px) rotate(-14deg)}
+
+  /* brand + title, left column (static) */
+  #logo{position:absolute;left:120px;top:84px;height:56px}
+  #t1{position:absolute;left:108px;top:392px;font-size:100px;font-weight:600;line-height:1.02;letter-spacing:-0.045em;white-space:nowrap}
+  #t1 span{display:block}
+  #t2{position:absolute;left:112px;top:626px;font-size:44px;font-weight:500;letter-spacing:-0.02em;color:#5A5D63;white-space:nowrap}
+
+  /* key visual: the browser running inside its own cloud sandbox */
+  #vis{position:absolute;left:950px;top:274px;width:852px;height:525px}
+  .shell{position:absolute;inset:0;border-radius:44px;background:rgba(255,255,255,.55);border:2px solid #CFD0D4;
+    box-shadow:0 40px 100px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+  .shell .hdr{position:absolute;left:84px;top:15px;display:flex;align-items:center;gap:12px;color:#8A8D93}
+  .shell .hdr .me{width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 0 0 1px #CFD0D4}
+  .shell .hdr .me img{width:100%;height:100%;object-fit:cover;display:block}
+  /* private cloud sandbox: dashed isolation boundary + cube badge */
+  .bound{position:absolute;left:-24px;top:-24px;overflow:visible}
+  .bound rect{fill:none;stroke:#9A9DA3;stroke-width:2.5;stroke-dasharray:12 10}
+  .cube{position:absolute;left:-30px;top:-30px;width:92px;height:92px;border-radius:50%;background:#15171A;color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+  .shell .dot3{position:absolute;right:30px;top:28px;display:flex;gap:8px}
+  .shell .dot3 i{width:9px;height:9px;border-radius:50%;background:#B9BBC0;display:block}
+  .bwrap{position:absolute;left:26px;top:64px;width:800px;height:435px}
+  .browser{position:absolute;left:0;top:0;width:1600px;height:870px;border-radius:26px;background:#000;border:1px solid #2f2f2f;overflow:hidden;color:#fff;transform:scale(.5);transform-origin:0 0}
+  .bbar{position:relative;z-index:2;height:64px;display:flex;align-items:center;gap:10px;padding:0 22px;background:#141414;border-bottom:1px solid #2a2a2a}
+  .bbar i{width:14px;height:14px;border-radius:50%;display:block}
+  .addr{margin-left:30px;width:640px;height:40px;border-radius:20px;background:#222;display:flex;align-items:center;gap:10px;padding:0 18px;font-size:19px;color:#d0d0d0}
+  .prog{position:absolute;left:0;right:0;top:64px;height:4px;z-index:3;background:#B0B0B0;transform-origin:0 50%;transform:scaleX(0)}
+  .office{position:absolute;left:0;right:0;top:64px;bottom:0;overflow:hidden}
+  .office .obg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover}
+  .office .oveil{position:absolute;inset:0;background:rgba(0,0,0,.8)}
+  .office .ocol{position:absolute;left:180px;right:180px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .office .ologo{width:88px;height:88px;border-radius:16px;display:block}
+  .office .o2{font-size:58px;font-weight:500;letter-spacing:-0.02em;margin-top:24px;white-space:nowrap}
+  .glass{position:relative;background:rgba(40,40,40,.42);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08)}
+  .office .oin{margin-top:46px;width:100%;height:150px;border-radius:26px;padding:26px 22px 18px 30px;font-size:27px;color:#8a8a8a}
+  .office .oin b{position:absolute;right:20px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center}
+  .office .oin .oic{position:absolute;left:24px;bottom:22px;display:flex;gap:12px;color:#8a8a8a}
+  .office .oin .oic span{width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+  .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;width:100%;margin-top:20px}
+  .qa div{height:136px;border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;font-size:21px;line-height:1.3;color:#e6e6e6}
+  .qa div svg{color:#B0B0B0}
+  .lockb{position:absolute;right:-30px;bottom:-30px;width:92px;height:92px;border-radius:50%;background:#fff;color:#141416;display:flex;align-items:center;justify-content:center;opacity:0;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+  /* floating clouds: one soft 3D cloud shape, reused at three depths */
+  .cloud{position:absolute;display:block;overflow:visible}
+  .cloud.far{opacity:.8;filter:blur(3px) brightness(.95) drop-shadow(0 12px 18px rgba(40,44,52,.08))}
+  .cloud.mid{filter:drop-shadow(0 18px 26px rgba(40,44,52,.10))}
+  .cloud.near{filter:blur(2.5px) drop-shadow(0 24px 30px rgba(40,44,52,.12));z-index:5}
+  .sring{position:absolute;inset:-24px;border-radius:64px;border:2px solid #07B56A;opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0" data-duration="3">
+  <div id="silk"><div class="fold f4"></div><div class="fold f1"></div><div class="fold f2"></div><div class="fold f3"></div></div>
+
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <linearGradient id="cg" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="112"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FBFBFC"/><stop offset="1" stop-color="#D9DBDF"/></linearGradient>
+    <radialGradient id="ch" cx=".42" cy=".3" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <symbol id="puff" viewBox="0 0 200 120"><g fill="url(#cg)"><circle cx="58" cy="70" r="36"/><circle cx="98" cy="52" r="44"/><circle cx="142" cy="64" r="34"/><circle cx="172" cy="84" r="22"/><circle cx="28" cy="88" r="22"/><rect x="26" y="72" width="150" height="40" rx="20"/></g><ellipse cx="92" cy="46" rx="44" ry="26" fill="url(#ch)"/></symbol>
+  </defs></svg>
+  <svg class="cloud far" id="cf1" style="left:560px;top:120px" width="260" height="156" viewBox="0 0 200 120"><use href="#puff"/></svg>
+  <svg class="cloud far" id="cf2" style="left:1500px;top:64px" width="200" height="120" viewBox="0 0 200 120"><use href="#puff"/></svg>
+  <svg class="cloud far" id="cf3" style="left:110px;top:860px" width="360" height="216" viewBox="0 0 200 120"><use href="#puff"/></svg>
+  <svg class="cloud mid" id="cm1" style="left:1040px;top:742px" width="520" height="312" viewBox="0 0 200 120"><use href="#puff"/></svg>
+  <svg class="cloud mid" id="cm2" style="left:1470px;top:780px" width="420" height="252" viewBox="0 0 200 120"><use href="#puff"/></svg>
+  <svg class="cloud mid" id="cm3" style="left:870px;top:836px" width="330" height="198" viewBox="0 0 200 120"><use href="#puff"/></svg>
+
+  <img id="logo" src="assets/minara-wordmark.svg" alt="Minara">
+  <div id="t1"><span>Same Minara</span><span>in your browser.</span></div>
+  <div id="t2">Your own private cloud sandbox.</div>
+
+  <div id="vis">
+    <svg class="bound" id="bound" width="900" height="573" viewBox="0 0 900 573"><rect x="1.5" y="1.5" width="897" height="570" rx="64"/></svg>
+    <div class="sring" id="sring"></div>
+    <div class="shell" id="shell">
+      <div class="hdr" id="hdr"><svg class="ic" width="34" height="34" viewBox="0 0 24 24" style="stroke-width:1.6"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><div class="me"><img src="assets/avatar.png" alt=""></div></div>
+      <div class="dot3"><i></i><i></i><i></i></div>
+      <div class="bwrap">
+        <div class="browser" id="browser">
+          <div class="bbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+            <div class="addr"><svg class="ic" width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>minara.ai</div></div>
+          <div class="prog" id="prog"></div>
+          <div class="office">
+            <img class="obg" id="obg" src="assets/office-bg.jpg" alt="">
+            <div class="oveil"></div>
+            <div class="ocol">
+              <img class="ologo" id="oLogo" src="assets/minara-logo-lg.png" alt="">
+              <div class="o2" id="oTitle">Now live in your browser, desktop, and mobile</div>
+              <div class="oin glass" id="oIn">Ask anything, or type /command
+                <div class="oic"><span><svg class="ic" width="22" height="22" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg></span><span><svg class="ic" width="22" height="22" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span></div>
+                <b><svg class="ic" width="28" height="28" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></b></div>
+              <div class="qa" id="oQa">
+                <div class="glass"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" style="stroke-width:1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Research today’s market opportunities</div>
+                <div class="glass"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" style="stroke-width:1.6"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>Find a strategy for my portfolio</div>
+                <div class="glass"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" style="stroke-width:1.6"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Build a personal financial dashboard</div>
+                <div class="glass"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" style="stroke-width:1.6"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>Analyze a Notion database</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cube" id="cube"><svg class="ic" width="42" height="42" viewBox="0 0 24 24" style="stroke-width:1.9"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+    <div class="lockb" id="lock"><svg class="ic" width="42" height="42" viewBox="0 0 24 24" style="stroke-width:2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path class="shk" d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+  </div>
+  <svg class="cloud near" id="cn1" style="left:770px;top:752px" width="280" height="168" viewBox="0 0 200 120"><use href="#puff"/></svg>
+  <svg class="cloud near" id="cn2" style="left:1770px;top:372px" width="230" height="138" viewBox="0 0 200 120"><use href="#puff"/></svg>
+</div>
+
+<script>
+(function(){
+  gsap.registerPlugin(CustomEase);
+  CustomEase.create("snap","M0,0 C0.95,0.03 0,0.98 1,1");
+  var QA=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+  var tl = gsap.timeline({paused:true, defaults:{ease:"snap", duration:0.9}});
+  function rise(el,t,d,y){ tl.fromTo(el,{opacity:0,y:y==null?28:y},{opacity:1,y:0,duration:d||0.8,ease:"snap"},t); }
+
+  // Title and logo hold still. Clouds drift at three depths (near ones faster), the sandbox floats.
+  [['#cf1',40,-4],['#cf2',30,4],['#cf3',34,-4],['#cm1',-36,6],['#cm2',30,-6],['#cm3',44,4],['#cn1',-70,-8],['#cn2',-80,8]].forEach(function(c){
+    tl.fromTo(c[0],{x:0,y:0},{x:c[1],y:c[2],duration:3,ease:"sine.inOut",immediateRender:false},0);
+  });
+  tl.fromTo('#vis',{y:6},{y:-8,duration:3,ease:"sine.inOut",immediateRender:false},0);
+
+  // 0–1.0s · the Web homepage builds up inside the browser
+  tl.fromTo('#obg',{scale:1.08,x:-20},{scale:1,x:10,duration:3,ease:"sine.inOut",immediateRender:false},0);
+  tl.fromTo('#oLogo',{opacity:0,y:10,scale:0.7},{opacity:1,y:0,scale:1,duration:0.5,ease:"back.out(1.8)"},0.1);
+  rise('#oTitle',0.18,0.6);
+  rise('#oIn',0.28,0.6);
+  QA('#oQa>div').forEach(function(d,i){ rise(d,0.38+i*0.06,0.6); });
+
+  // 0.85–1.5s · the private cloud sandbox appears around it: cube badge, your avatar, dashed boundary
+  tl.fromTo('#cube',{opacity:0,scale:0.4,rotation:-20},{opacity:1,scale:1,rotation:0,duration:0.42,ease:"back.out(2)"},0.85);
+  tl.fromTo('#hdr .me',{opacity:0,scale:0.5},{opacity:1,scale:1,duration:0.4,ease:"back.out(2)"},0.95);
+  tl.fromTo('#bound',{opacity:0,scale:0.97},{opacity:1,scale:1,duration:0.55,ease:"snap"},0.9);
+  tl.fromTo('#bound rect',{strokeDashoffset:0},{strokeDashoffset:-88,duration:2.1,ease:"none",immediateRender:false},0.9);
+
+  // 1.0–2.0s · the agent works: progress runs, quick cards light up in turn
+  tl.fromTo('#prog',{scaleX:0},{scaleX:1,duration:1.0,ease:"power2.inOut",immediateRender:false},1.0);
+  tl.to('#prog',{opacity:0,duration:0.2,ease:"power2.out"},2.0);
+  QA('#oQa>div').forEach(function(d,i){
+    var t=1.05+i*0.2;
+    tl.to(d,{borderColor:'rgba(255,255,255,.55)',backgroundColor:'rgba(70,70,70,.6)',duration:0.15,ease:"power2.out"},t);
+    tl.to(d,{borderColor:'rgba(255,255,255,.08)',backgroundColor:'rgba(40,40,40,.42)',duration:0.25,ease:"power2.in"},t+0.2);
+  });
+
+  // 1.9–3.0s · gentle push in; the sandbox locks: lock clicks, green rim, one ripple, hold
+  tl.fromTo('#vis',{scale:1},{scale:1.04,duration:1.1,ease:"sine.inOut",immediateRender:false},1.9);
+  tl.fromTo('#lock',{opacity:0,scale:0.4,rotation:-20},{opacity:1,scale:1,rotation:0,duration:0.42,ease:"back.out(2)"},2.0);
+  tl.fromTo('#lock .shk',{y:-4},{y:0,duration:0.16,ease:"power2.in"},2.3);
+  tl.to('#bound rect',{stroke:'#07B56A',duration:0.2,ease:"power2.out"},2.32);
+  tl.fromTo('#sring',{opacity:0.8,scale:1},{opacity:0,scale:1.08,duration:0.55,ease:"power2.out",immediateRender:false},2.34);
+  tl.set({},{},3);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["root"] = tl;
+})();
+</script>
+</body>
+</html>

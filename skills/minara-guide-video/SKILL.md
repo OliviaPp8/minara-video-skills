@@ -19,6 +19,12 @@ Do not use **invest / investing / investor(s) / investment(s)** (or **投资 / �
 
 The only exception is a third-party proper noun cited as a source (for example a company's "Investor Relations" page in a citation link). Never use the word in Minara's own voice. Check the final copy for these words before handing it over.
 
+## Currency: write dollar amounts with $ or USD
+
+When copy states a US-dollar amount (prizes, rewards, credits, budgets, prices, fees, volume, PnL), write it with **$** ("$500 in prizes") or **USD** ("500 USD"). If a stablecoin has to be named, use **USDC**. Do not write **USDT** or the shorthand **U** ("500U", "5 U", "100u"), in English or Chinese copy. When a source page or brief says "300 USDT", write "$300".
+
+The only exception is USDT as the actual asset in product UI or a market name (a USDT deposit option, a BTC/USDT pair on screen): keep it as the product shows it. Check the final copy for USDT and for a bare U after a number before handing it over.
+
 ## Required sequence
 
 1. Probe the new source. Rebuild its timeline even if an older walkthrough looks similar.
@@ -53,6 +59,16 @@ and copies cue-specific feedback back into chat.
   settlement schedule; Subscriber Overview reports creator subscribers, AUM, and profit share,
   independent of live-run controls.
 - A user-specified voice speed overrides the normal default.
+
+## End card (2026-11-27)
+
+After the captioned MP4 is approved and rendered, append the official logo + download QR end card (landscape = brand kit motion clip `end-card/landscape.mp4`, portrait = static `end-card/portrait.svg` on `#141416`):
+
+```bash
+~/.claude/skills/minara-video/scripts/append_end_card.sh <captioned>.mp4 <captioned>-end.mp4
+```
+
+Deliver the `-end` file. Full rules: `minara-video` → "End card". Skip only if the operator says so.
 
 ## Delivery rule
 

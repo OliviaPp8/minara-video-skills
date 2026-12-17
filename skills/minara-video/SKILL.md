@@ -28,6 +28,12 @@ Do not use **invest / investing / investor(s) / investment(s)** (or **投资 / �
 
 The only exception is a third-party proper noun cited as a source (for example a company's "Investor Relations" page in a citation link). Never use the word in Minara's own voice. Check the final copy for these words before handing it over.
 
+## Currency: write dollar amounts with $ or USD
+
+When copy states a US-dollar amount (prizes, rewards, credits, budgets, prices, fees, volume, PnL), write it with **$** ("$500 in prizes") or **USD** ("500 USD"). If a stablecoin has to be named, use **USDC**. Do not write **USDT** or the shorthand **U** ("500U", "5 U", "100u"), in English or Chinese copy. When a source page or brief says "300 USDT", write "$300".
+
+The only exception is USDT as the actual asset in product UI or a market name (a USDT deposit option, a BTC/USDT pair on screen): keep it as the product shows it. Check the final copy for USDT and for a bare U after a number before handing it over.
+
 ## ⛔️ Startup prerequisite: load HyperFrames + video-shotcraft (mandatory)
 
 **As soon as this skill starts, use the Skill tool to invoke the `hyperframes` skill so all of its composition rules are in context, then read the local `video-shotcraft` shot library entry point in full, and only then continue with the workflow below.**
@@ -199,9 +205,10 @@ transition: all 1s cubic-bezier(0.95, 0.03, 0, 0.98);
 3. **Always confirm the per-second script before writing code**. Changing durations / adding sections / removing sections / reordering → the first response is a timeline markdown table, **not** HTML or a subagent call.
 4. **Always start a local test page for the operator to review**. Do not render an mp4 directly for them to review - it wastes time; each render takes at least 20-60s. The test page uses a python http server + a wrapper with Play / Reset buttons.
 5. **Keep revising the local page until they explicitly say "渲染 / OK / 满意" (render / OK / satisfied)**. They may change CSS / copy / timing 5 times; do all of it on the test page.
-6. **Make small changes yourself with Edit; do not use a subagent**. Only `npx hyperframes render` uses a subagent.
+6. **Make small changes yourself with Edit; do not use a subagent**. Only `npx hyperframes render` uses a subagent. **Change only the lines that change**: use Edit for copy / CSS / timing fixes; rewrite a whole composition with Write only for a new file or when most of it really changes (copy the old one to `_backups/` first). Rewriting a 20k+ character file for a one-line fix costs minutes per round and risks dropping earlier fixes.
 7. **After every element edit you must kill the server + reload Chrome + restart the server** (Studio caching is severe).
 8. **Run only one dev server at a time; kill the old port before starting a new one**. The operator's laptop overheats.
+9. **The 4K master is rendered once per film, after the operator approves a 1080p review cut** (2026-12-08, from run data: 70% of all 4K render minutes went to versions that were replaced later). Reviews use the test page, `snapshot` stills and 1080p review clips (`scripts/review_cut.sh`); a change after the review cut is shown as a clip of only the changed seconds, not a new full render. See Steps 7–8.
 
 ## Workflow (follow in order; do not skip steps)
 
@@ -354,33 +361,15 @@ sleep 1 && open "http://localhost:4097/"
 
 **Port allocation habit**: pick anything between 4091-4099, one per scene, to avoid conflicts. Always kill before starting a new one.
 
-**🎚️ The test page must have a timeline scrubber (set by the operator, 2026-07-03; rule)**: Play/Reset alone is not enough - the operator needs to **drag to a specific frame**, stop on any frame, and screenshot it to mark "this frame is the problem". So every test wrapper gets a draggable timeline + timecode/frame-number readout (30fps). This is **essential for communication**, not optional.
+**🎚️ The test page must have a timeline scrubber (set by the operator, 2026-07-03; rule)**: Play/Reset alone is not enough - the operator needs to **drag to a specific frame**, stop on any frame, and screenshot it to mark "this frame is the problem". This is **essential for communication**, not optional.
 
-Implementation (the wrapper is an iframe pointing at scene.html, and gets the GSAP timeline via `iframe.contentWindow.__timelines.root`):
+**Use the shared wrapper `~/.claude/skills/minara-usecase-video/assets/test-wrapper.html`** (2026-12-08): copy it next to the scene as `_test.html` and open `_test.html?src=<scene>.html` (add `&w=1080&h=1920` for portrait, `&tl=<id>` if the scene registers more than one timeline). It is an iframe wrapper that finds the scene's timeline in `__timelines` (`main`, `root` or the first one), reads the duration from it, and:
 
-```html
-<!-- control bar + timeline -->
-<button onclick="play()">▶</button><button onclick="pause()">⏸</button><button onclick="reset()">↺</button>
-<span id="stat">--</span>
-<button onclick="step(-1)">◀帧</button>
-<input type="range" id="seek" min="0" max="1000" value="0">
-<button onclick="step(1)">帧▶</button>
-<script>
-var FPS=30, DUR=10.5, dragging=false;               // DUR is overwritten by tl.duration() once ready
-function tl(){ try{return frames.fr.__timelines.root;}catch(e){return null;} } // or iframe.contentWindow
-function fmt(t){var f=Math.round(t*FPS);return (''+Math.floor(t/60)).padStart(2,'0')+':'+(''+Math.floor(t%60)).padStart(2,'0')+':'+(''+(f%FPS)).padStart(2,'0')+' · '+t.toFixed(2)+'s · f'+f;}
-function loop(){var r=tl();if(r){if(!dragging)seek.value=Math.round(r.time()/DUR*1000);stat.textContent=fmt(r.time());}requestAnimationFrame(loop);}
-function play(){var r=tl();if(r){if(r.time()>=DUR-0.01)r.time(0);r.play();}}
-function pause(){var r=tl();if(r)r.pause();}
-function reset(){var r=tl();if(r)r.pause(0);seek.value=0;}
-function step(d){var r=tl();if(!r)return;r.pause();var n=Math.min(DUR,Math.max(0,r.time()+d/FPS));r.time(n);seek.value=Math.round(n/DUR*1000);}
-seek.oninput=function(){var r=tl();if(!r)return;r.pause();r.time(seek.value/1000*DUR);};   // drag = pause + tl.time(seconds)
-seek.onmousedown=function(){dragging=true;};window.onmouseup=function(){dragging=false;};
-// Before playing, poll until the timeline is ready; once ready, set DUR=r.duration() and call loop()
-</script>
-```
+- steps and drags in **60fps frames**, the export frame rate, so every frame the film will contain can be stopped on (the old 30fps scrubber skipped every second frame, which is where most fast-motion glitches hide);
+- shows the timecode in the operator's convention `MM:SS:FF @30`, plus seconds and the 60fps frame number (`f311/1980`);
+- keys: Space play / pause, ← / → one frame, Shift+← / → ten frames.
 
-The core is three things: ① dragging the `range` → `tl.pause()` + `tl.time(seconds)` seek; ② in `requestAnimationFrame`, read `tl.time()` to refresh the timecode/frame number live (do not write back to the range while dragging, to avoid jitter); ③ `◀帧/帧▶` step by `±1/FPS`. **The finished wrapper for this project is `hyperframes/minara-search-trade-demo/_test.html`; copy and adapt it** (iframe mode, easier to maintain than inlining the scene).
+Don't hand-write a new wrapper per project. If the scene file must be opened directly (no iframe), the old inline pattern still works: drag = `tl.pause()` + `tl.time(seconds)`, refresh the readout in `requestAnimationFrame`, step by `±1/60`.
 
 ### Step 7 - Iterate
 
@@ -407,9 +396,40 @@ osascript -e 'tell application "Google Chrome" to reload active tab of front win
 
 **Element edit request schema (structured edit requests)**: if the operator gives you an element edit in the v1 schema format, **first start an isolated test page in /tmp** (do not touch the main project HTML), and backport to the scene html only after it passes.
 
+**Check your own changes with stills, not renders** (2026-12-08). A `snapshot` takes a few seconds; a render of the whole film takes minutes. Use HyperFrames 0.9.102 (pinned; its snapshot has `--range`, `--zoom` and `--review`):
+
+```bash
+V=0.9.102
+npx -y hyperframes@$V snapshot . --at 4.2,4.25,4.3 --no-end --describe false -o <scratchpad>/snap        # exact moments (before / during / after a move)
+npx -y hyperframes@$V snapshot . --range 12,15 --frames 8 --describe false -o <scratchpad>/snap          # 8 evenly spaced stills of one change
+npx -y hyperframes@$V snapshot . --at 6.5 --zoom '.price-card' --no-end --describe false -o <scratchpad>/z  # 3x crop to check small text
+npx -y hyperframes@$V snapshot . --review --describe false -o <scratchpad>/review                         # every scene start/middle + a 5-frame strip around every cut
+```
+
+Read the stills (or the contact sheet) yourself before telling the operator a change is ready. Don't render an mp4 and grab frames from it to check a change.
+
+**Changes after the review cut: re-render only the changed seconds** (`scripts/review_cut.sh`, 2026-12-08). When the operator has already seen a review cut and asks for a fix to one part, show that part as a short clip, not a new full film:
+
+```bash
+~/.claude/skills/minara-video/scripts/review_cut.sh <project> 12.5 18      # film 12.5–18s, plus 0.5s either side -> review/<slug>-12.5-18-<time>.mp4
+~/.claude/skills/minara-video/scripts/review_cut.sh <project> 12.5 18 -c scene3.html   # a scene file other than index.html
+```
+
+Measured on a 33s film (M4 Air): a 3s change renders in ~16s, against ~52s for a 1080p review cut of the whole film and 5–7 min for a 4K render. The clip carries the audio of that part. Tell the operator the film time where the clip starts (the script prints it). These clips are for review only; never splice them into the delivered film.
+
 ### Step 8 - Render the mp4
 
-**Render only when the operator explicitly says "渲染 / 生成视频 / OK render / commit" (render / generate the video / OK render / commit)**.
+Two renders, in this order (2026-12-08):
+
+**8a. 1080p review cut** — when the operator says "渲染 / 生成视频 / OK render / 出个片看看" (render / generate the video), or wants to watch the film as an mp4 (with music, on the phone, to share for review):
+
+```bash
+~/.claude/skills/minara-video/scripts/review_cut.sh <project> [-c <scene>.html]   # -> review/<slug>-review-<time>.mp4, 1080p60 draft
+```
+
+Send the path and say it is the review cut (1080p, not the deliverable). Fixes after it go through Step 7 (Edit → snapshot → changed-seconds clip), not a new full cut, unless the operator asks to see the whole film again.
+
+**8b. 4K master and 2K delivery** — only after the operator approves the review cut ("可以 / 定稿 / 出成片 / 出 4K / final") or explicitly asks to skip it ("直接出 4K / 直接出成片"). Then render the whole film once, as below. `review/` clips are intermediate; delete them after the delivered file passes its checks.
 
 ```bash
 # Kill the test server
@@ -448,13 +468,35 @@ Agent({
   Do not upscale 1080p directly to 2K (it looks soft).
 - **Check with ffprobe before delivery**: `ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 <mp4>` must return `2560,1440,60/1` (or `1440,2560,60/1`). The `-4k` master is an intermediate file and is not delivered.
 - **Keep one video per deliverable, to save disk (the operator, 2026-10-27)**: once the 2K file passes the ffprobe check, delete the `-4k` master (`rm output/<slug>-vN-4k.mp4`). Scene mp4s for editing stay clean (no cover). For the delivered film, the cover version is the only file kept; see the cover section below.
-- The test page scrubber and timecode still read at 30fps (for communication); this does not affect the export frame rate.
+- The test page steps in 60fps frames (the export rate); its timecode still reads `MM:SS:FF @30` for communication.
 
 **Version number habit**: mp4 output file names carry a version number (`-2`, `-3`, `-4` suffix), so the operator's video editor sees a new file instead of a cached one. Example: `scene-backtest-preview-4.mp4`.
 
 **Final videos all go into `output/` (set by the operator, 2026-07-03)**: for multi-scene projects, after each render, `cp` **the latest mp4 of each scene** into the `output/` folder at the project root (old versions stay in each scene's directory). At delivery, `open -R` to highlight `output/`; do not make them dig through a dozen scene subdirectories.
 
 After rendering, use `open -R` to highlight the file in Finder so the operator can drag it straight into the video editor.
+
+## 🔚 End card: logo + download QR (set by the operator, 2026-11-27; every delivered film)
+
+Every delivered film ends on the official end card from the brand kit (`$BRAND_DIR/end-card/`). Use the kit files as they are; don't redesign the end card, don't draw your own QR or logo, and don't build it into the composition.
+
+| Orientation | Asset | Length | Sound |
+|---|---|---|---|
+| Landscape 16:9 | **Motion clip** `end-card/landscape.mp4` (logo + wordmark, divider, download QR; 4K60, light background) | 3.4s | its own sound, kept |
+| Portrait 9:16 | **Static** `end-card/portrait.svg` (logo + wordmark above the QR). Its text is light (#EFEFEF), so it sits centred on dark `#141416`, 53% of the frame width, 0.3s fade-in | 3s hold (third argument to change) | silent |
+
+Append it after the final render and after any voiceover / music mux, **before** the cover is put on the first frame:
+
+```bash
+<minara-video skill>/scripts/append_end_card.sh output/<slug>-vN.mp4 output/<slug>-vN-end.mp4
+<video-cover skill>/scripts/prepend_cover.sh output/<slug>-vN-end.mp4 output/<slug>-cover-2560x1440.png output/<slug>-vN-cover.mp4 0.1
+```
+
+- The script picks the orientation from the video's width and height, scales the end card to the same size (2560×1440 or 1440×2560), 60fps, H.264 + AAC. Portrait needs Google Chrome (it renders the SVG headless).
+- The film's own last scene still lands the message (title / product name); the end card follows it as a hard cut. Don't add a second QR, URL or logo lockup to the last scene.
+- The end card is not part of the composition or the per-second script; only the film's total runtime in the delivery table grows by 3.4s / 3s. BGM ends with the film (`outro` on the last scene); don't stretch it over the end card.
+- Check before delivery: the last 3.4s / 3s are the end card, the QR is sharp and the whole card is inside the frame, `ffprobe` still `2560,1440,60/1` or `1440,2560,60/1`. Delete the intermediate `-end.mp4` once the cover version passes; deliver only `<slug>-vN-cover.mp4`.
+- Skip it only when the operator says so for that film (for example a scene cut for editing, or a 3s motion poster).
 
 ## 🖼️ Cover on the first frame (set by the operator, 2026-10-21; every delivered film)
 
@@ -501,6 +543,8 @@ A soft touch dot + ripple ring instead of an SVG arrow: `.touch` (semi-transpare
 "Pop a success toast": a white pill centered at the top (`top:80px; left:50%; xPercent:-50`), a green check circle on the left (**green = success semantics, no gradient**) + two lines on the right (bold title + gray subtitle), popping in with `back.out(1.6)` from `y:-30 scale:.9`; the check is drawn with stroke-dash. Put the toast inside `.ui-layer` so it gets blurred along with the UI at the end.
 
 ### 4. Autopilot-style ending (the closing pattern the operator keeps asking for)
+> The official end card (logo + download QR, see "End card" above) is appended after this ending; this pattern is the film's last scene, not a replacement for it.
+
 From `hyperframes/minara-autopilot-mobile`. Structure: **the completed state gets a 60px Gaussian blur + a frosted overlay fades in → round logo pops in with `back.out(1.7)` → two title lines (large bold main title + gray subtitle, rising staggered) → a row of chips rises at the bottom**. ⚠️ The original used a cream frost + gradient emphasis word; **both have been removed (2026-09-02)**: the frosted overlay now uses semi-transparent dark gray/black (e.g. `rgba(34,34,34,.46)`), and emphasis comes from weight/size, not gradient text.
 - Blur: `tl.to('.ui-layer',{filter:'blur(60px)', scale:.97, ...power2.inOut})` + `.end-frost` opacity 0→1.
 - The round logo **defaults to the official `Minara Avatar.png`** (black-and-white pixel avatar, cp from the brand asset folder into `assets/`): `.end-logo` white circle + 6px white border + shadow, with an inner `<img object-fit:cover>`. (Alternative: Minara chevron mark, dark green background `#0B2A22` + mint green `#6FE3B0`, path `M5 6l4 6-4 6M19 6l-4 6 4 6`.)

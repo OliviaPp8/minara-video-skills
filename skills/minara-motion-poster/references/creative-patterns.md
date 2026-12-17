@@ -1,6 +1,6 @@
 # Creative patterns for Minara motion posters
 
-Pick ONE concept per poster. A concept = a literal word from the title turned into a picture, plus the symbol that proves the feature. Everything stays grayscale; green `#07B56A` only for success / protected / up, red `#F75D5F` only for down.
+Pick ONE concept per poster. A concept = a literal word from the title turned into a picture, plus the symbol that proves the feature. The silk backdrop and the type stay neutral; the key visual and decor carry a palette of 2–3 saturated colours taken from the subject (logo colours, chart colours, the real colour of the objects), with 4–6 different kinds of decor elements across the depths. Green `#07B56A` is kept for success / protected / up, red `#F75D5F` for down.
 
 ## How to find the idea (do this every time)
 
@@ -22,6 +22,8 @@ Pick ONE concept per poster. A concept = a literal word from the title turned in
 | sync, multi-device, everywhere | Three device outlines orbit and align | Same card appears on all three at once | Desktop / Web / App must look different (monitor, browser chrome, phone) |
 | fast, real time, signal | Thin grey ticker lines passing at different speeds (parallax) | Price pill flips to green with a count-up | Numbers: tabular-nums, 3–4 digits, "Illustrative data" if shown |
 | data, research, insight | Grey dots condensing into a chart line | Highlighted insight card lifts toward camera | Keep dots seeded (mulberry32), never Math.random |
+
+Where a row says "grey" (outlines, grids, dots, ticker lines), tint it with the poster's palette instead of leaving it grey, and add 2–3 more kinds of elements from the same world (2026-12-17).
 
 ## Depth recipe (what made the clouds work)
 

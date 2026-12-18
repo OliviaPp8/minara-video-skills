@@ -22,4 +22,4 @@ npm run render
 
 源码包已在独立目录安装依赖、运行包内脚本完整重渲染并校验视频规格，首中尾画面及独立预览均已检查。详见包内 `README.md`、`VERIFICATION.md`、`verification-output.json`、`SHA256SUMS`。没有本机绝对路径，也不需要原工作区。
 
-原 PR 中已确认的成片保持不变。
+PR 中的成片与工程日期均已更新为 **2026.12.15**。
